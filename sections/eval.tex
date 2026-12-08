@@ -65,7 +65,7 @@ Next, we test whether millisecond parking reclaims idle agent VRAM across real t
 % 接下来，我们在 \texttt{SWE-smith} 多轮会话（5K 至 9K token、8~s 停顿）上检验毫秒级停放能否回收真实工具停顿期的空闲智能体显存（图~\ref{fig:motivation}(b) 中 95.4\% KV 时间空闲）。
 \sys{} parks 27B in 68.5~ms (copying only the incremental KV tail and GDN state while tearing down page tables), freeing 27.34~GiB VRAM (0.19~GiB held) while preserving 7,709 prefix tokens in host RAM.
 % \sys{} 在 68.5~ms 内停放 27B（仅拷贝增量 KV 尾块与 GDN 状态并拆除页表），释放 27.34~GiB 显存（仅占 0.19~GiB）并在主机内存保留 7,709 个前缀 token。
-Wake restores weights and KV in 1.0~s: waking ahead of turn 2 yields 320--480~ms TTFT (matching resident 514--564~ms and running 2.67--2.87$\times$ faster on paired sessions than 918--1,282~ms recomputation), while an unpredicted wake trades the 1.0~s reload for freeing 27.34~GiB across the pause.
+Wake restores weights and KV in 1.0~s: waking ahead of turn 2 yields 320--480~ms TTFT (matching resident 514--564~ms and running 2.67--2.87$\times$ faster on paired sessions than 918--1,282~ms recomputation), while an unpredicted wake trades the 1.0~s reload for freeing 27.34~GiB across pause.
 % 唤醒在 1.0~s 内恢复权重与 KV：提前唤醒二轮将 TTFT 压至 320--480~ms（媲美常驻 514--564~ms 且配对会话较 918--1,282~ms 重算快 2.67--2.87 倍），未预测唤醒则在整段停顿释放 27.34~GiB 后承担 1.0~s 重载窗口。
 
 \subsection{Global Multi Model Serving (RQ2)}
@@ -134,7 +134,7 @@ Third, on within capacity 178 request bursts, \sys{} serves four 0.6B instances 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_rq3_ablation.pdf}
-\caption{Kernel GPU mechanisms (log scale): (a)~27B hardware mechanism ablations (2~MiB pages, replayable page faults, async copy overlap), and (b)~0.6B chat tail latency beside a 16 request 8B \texttt{SWE-smith} batch.}
+\caption{Kernel GPU mechanisms (log scale): (a)~27B hardware mechanism ablations (b)~0.6B chat tail latency beside a 16 request 8B \texttt{SWE-smith} batch.}
 % 内核 GPU 机制（对数坐标）：（a）27B 硬件机制消融（2~MiB 大页、可重放页故障、异步拷贝重叠），（b）与 16 笔 8B \texttt{SWE-smith} 批任务混部时的 0.6B 聊天尾延迟。
 \label{fig:rq3_mech}
 \end{figure}
@@ -198,7 +198,7 @@ This higher GPU hit rate frees the four shared CPU cores from expert fallback, c
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_rq4_footprint.pdf}
-\caption{Runtime footprint: (a)~maximum single GPU 27B context (3.05$\times$ vs SGLang) and (b)~kernel text with 0 interrupts (3.75$\times$ core / 4.94$\times$ stack).}
+\caption{Runtime footprint: (a)~maximum single GPU 27B context (3.05$\times$ vs SGLang) and (b)~kernel text with 0 interrupts.}
 % 运行时足迹：（a）单卡 27B 最大上下文（较 SGLang 扩 3.05 倍），（b）0 中断内核代码段（较核心小 3.75 倍、较含驱动栈小 4.94 倍）。
 \label{fig:rq4_footprint}
 \end{figure}
@@ -226,9 +226,8 @@ Figure~\ref{fig:rq4_same_image} reveals a sharp Linux driver trilemma.
 % 图~\ref{fig:rq4_same_image} 揭示了尖锐的 Linux 驱动三难困境。
 Explicit \texttt{cuMemAlloc} eagerly commits virtual reservations and hits CUDA OOM (11.17~GiB free before the 12.45~GiB KV arena; a fixed 50K explicit cap still takes 29.55~GiB and loses sparse sizing).
 % 显式 \texttt{cuMemAlloc} 急切提交虚拟预留并触发 CUDA OOM（12.45~GiB KV 区间前仅余 11.17~GiB；固定 50K 显式上限仍需 29.55~GiB 并丧失稀疏定容弹性）。
-NVIDIA UVM avoids OOM, yet slows 48K prefill 11.7\% (6.80 vs 6.00~s), fires 43,215 interrupts, and triggers 972 decode TLB shootdown IPIs in 0.99~s ($\sim$1,000/s vs 0 IRQs and 0 IPIs on \sys{}; \texttt{strace} shows all 1,180 \texttt{ioctl} calls take just 0.24~s or 0.33\% of the 72~s run).
-% NVIDIA UVM 避开了 OOM，却使 48K 预填充慢 11.7\%（6.80 对 6.00~s）、触发 43,215 次中断并在 0.99~s 解码内引发 972 次 TLB 击落 IPI（约 1,000/s，\sys{} 为 0 IRQ 与 0 IPI；\texttt{strace} 显示全部 1,180 次 \texttt{ioctl} 仅占 72~s 全程的 0.24~s 即 0.33\%）。
-Under live retained graph inference, \texttt{cuMemPrefetchAsync} ($\ge$256~MiB) adds +0.66\% without cutting IPIs, while host pinned step buffers ($<$64~MiB) cut TLB IPIs 99.5\% (972 to 5) at a 5.73$\times$ PCIe prefill cost (34.4~s).
+NVIDIA UVM avoids OOM, yet slows 48K prefill 13.3\% (6.80 vs 6.00~s), fires 43,215 interrupts, and triggers 972 decode TLB shootdown IPIs in 0.99~s ($\sim$1,000/s vs 0 IRQs and 0 IPIs on \sys{}; \texttt{strace} shows all 1,180 \texttt{ioctl} calls take just 0.24~s or 0.33\% of the 72~s run).
+% NVIDIA UVM 避开了 OOM，却使 48K 预填充慢 13.3\%（6.80 对 6.00~s）、触发 43,215 次中断并在 0.99~s 解码内引发 972 次 TLB 击落 IPI（约 1,000/s，\sys{} 为 0 IRQ 与 0 IPI；\texttt{strace} 显示全部 1,180 次 \texttt{ioctl} 仅占 72~s 全程的 0.24~s 即 0.33\%）。
 % 在实时保留图推理中，\texttt{cuMemPrefetchAsync}（$\ge$256~MiB）增加 +0.66\% 延迟且不降 IPI，而主机锁页单步缓冲（$<$64~MiB）消除 99.5\% TLB IPI（972 至 5）却付出 5.73 倍 PCIe 预填充代价（34.4~s）。
 Direct ring 0 2~MiB GPU page tables and replayable page faults break this trilemma completely.
 % 直接 ring 0 2~MiB GPU 页表与可重放页故障彻底打破了这一三难困境。

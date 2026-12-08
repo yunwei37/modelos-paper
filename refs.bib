@@ -1,7 +1,7 @@
 @inproceedings{kwon2023vllm,
   title={Efficient Memory Management for Large Language Model Serving with {PagedAttention}},
   author={Kwon, Woosuk and Li, Zhuohan and Zhuang, Siyuan and Sheng, Ying and Zheng, Lianmin and Yu, Cody Hao and Gonzalez, Joseph and Zhang, Hao and Stoica, Ion},
-  booktitle={Proceedings of the 29th Symposium on Operating Systems Principles (SOSP)},
+  booktitle={Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP)},
   year={2023}
 }
 
@@ -55,10 +55,20 @@
 }
 
 @inproceedings{raza2023ukl,
-  title={Unikernel {Linux} ({UKL})},
-  author={Raza, Ali and Unger, Thomas and Boyd, Matthew and Munson, Eric B. and Sohal, Parul and Drepper, Ulrich and Jones, Richard and others},
-  booktitle={Proceedings of the 18th European Conference on Computer Systems (EuroSys)},
-  year={2023}
+author = {Raza, Ali and Unger, Thomas and Boyd, Matthew and Munson, Eric B and Sohal, Parul and Drepper, Ulrich and Jones, Richard and De Oliveira, Daniel Bristot and Woodman, Larry and Mancuso, Renato and Appavoo, Jonathan and Krieger, Orran},
+title = {Unikernel Linux (UKL)},
+year = {2023},
+isbn = {9781450394871},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/3552326.3587458},
+doi = {10.1145/3552326.3587458},
+booktitle = {Proceedings of the Eighteenth European Conference on Computer Systems},
+pages = {590–605},
+numpages = {16},
+keywords = {unikernels, linux, specialized operating systems},
+location = {Rome, Italy},
+series = {EuroSys '23}
 }
 
 @inproceedings{peter2014arrakis,
@@ -110,11 +120,17 @@
   year={2024}
 }
 
-@article{kvcached,
-  title={Prism: Cost-Efficient Multi-{LLM} Serving via {GPU} Memory Ballooning},
-  author={Yu, Shan and Qiao, Yifan and Ma, Mingyuan and Li, Yangmin and Yang, Shuo and Tong, Xinyuan and others},
-  journal={arXiv preprint arXiv:2505.04021},
-  year={2025}
+@inproceedings {kvcached,
+author = {Shan Yu and Yifan Qiao and Mingyuan Ma and Yangmin Li and Shuo Yang and Xinyuan Tong and Yang Wang and Zhiqiang Xie and Yuwei An and Shiyi Cao and Ke Bao and Deepak Vij and Xiaoning Ding and Yichen Wang and Qingda Lu and Zhong Wang and Gao Gao and Harry Xu and Junyi Shu and Jiarong Xing and Ying Sheng},
+title = {Prism: {Cost-Efficient} {Multi-LLM} Serving via {GPU} Memory Ballooning},
+booktitle = {20th USENIX Symposium on Operating Systems Design and Implementation (OSDI 26)},
+year = {2026},
+isbn = {978-1-939133-55-7},
+address = {Seattle, WA},
+pages = {75--93},
+url = {https://www.usenix.org/conference/osdi26/presentation/yu-shan},
+publisher = {USENIX Association},
+month = jul
 }
 
 @misc{strata2025,
@@ -132,11 +148,16 @@
 }
 
 @inproceedings{reddi2020mlperf,
-  title={{MLPerf} Inference Benchmark},
-  author={Reddi, Vijay Janapa and Cheng, Christine and Kanter, David and Mattson, Peter and Schmuelling, Guenther and Wu, Carole-Jean and others},
-  booktitle={Proceedings of the 47th Annual International Symposium on Computer Architecture (ISCA)},
-  year={2020}
-}
+  author={Reddi, Vijay Janapa and Cheng, Christine and Kanter, David and Mattson, Peter and Schmuelling, Guenther and Wu, Carole-Jean and Anderson, Brian and Breughe, Maximilien and Charlebois, Mark and Chou, William and Chukka, Ramesh and Coleman, Cody and Davis, Sam and Deng, Pan and Diamos, Greg and Duke, Jared and Fick, Dave and Gardner, J. Scott and Hubara, Itay and Idgunji, Sachin and Jablin, Thomas B. and Jiao, Jeff and John, Tom St. and Kanwar, Pankaj and Lee, David and Liao, Jeffery and Lokhmotov, Anton and Massa, Francisco and Meng, Peng and Micikevicius, Paulius and Osborne, Colin and Pekhimenko, Gennady and Rajan, Arun Tejusve Raghunath and Sequeira, Dilip and Sirasao, Ashish and Sun, Fei and Tang, Hanlin and Thomson, Michael and Wei, Frank and Wu, Ephrem and Xu, Lingjie and Yamada, Koichi and Yu, Bing and Yuan, George and Zhong, Aaron and Zhang, Peizhao and Zhou, Yuchen},
+  booktitle={2020 ACM/IEEE 47th Annual International Symposium on Computer Architecture (ISCA)}, 
+  title={MLPerf Inference Benchmark}, 
+  year={2020},
+  volume={},
+  number={},
+  pages={446-459},
+  keywords={Degradation;Accuracy;Standards organizations;Organizations;Computer architecture;Benchmark testing;Throughput;Hardware;Servers;Optimization;Machine Learning;Inference;Benchmarking},
+  doi={10.1109/ISCA45697.2020.00045}}
+
 
 @inproceedings{boos2020theseus,
   title={Theseus: An Experiment in Operating System Structure and State Management},
@@ -162,7 +183,7 @@
 @inproceedings{ng2023paella,
   title={Paella: Low-Latency Model Serving with Software-Defined {GPU} Scheduling},
   author={Ng, Kelvin K. W. and Demoulin, Henri Maxime and Liu, Vincent},
-  booktitle={Proceedings of the 29th Symposium on Operating Systems Principles (SOSP)},
+  booktitle={Proceedings of the 29th ACM Symposium on Operating Systems Principles (SOSP)},
   year={2023}
 }
 
@@ -267,11 +288,17 @@
   year={2024}
 }
 
-@inproceedings{cheng2026mpk,
-  title={{MPK}: A Compiler and Runtime for Mega-Kernelizing Tensor Programs},
-  author={Cheng, Xinhao and Zhang, Zhihao and Zhou, Yu and Ji, Jianan and Jiang, Jinchen and Zhao, Zepeng and Xiao, Ziruo and Ye, Zihao and others},
-  booktitle={Proceedings of the 20th USENIX Symposium on Operating Systems Design and Implementation (OSDI)},
-  year={2026}
+@inproceedings {cheng2026mpk,
+author = {Xinhao Cheng and Zhihao Zhang and Yu Zhou and Jianan Ji and Jinchen Jiang and Zepeng Zhao and Ziruo Xiao and Zihao Ye and Yingyi Huang and Ruihang Lai and Hongyi Jin and Bohan Hou and Mengdi Wu and Yixin Dong and Anthony Yip and Zihao Ye and Songting Wang and Wenqin Yang and Xupeng Miao and Tianqi Chen and Zhihao Jia},
+title = {{MPK}: A Compiler and Runtime for {Mega-Kernelizing} Tensor Programs},
+booktitle = {20th USENIX Symposium on Operating Systems Design and Implementation (OSDI 26)},
+year = {2026},
+isbn = {978-1-939133-55-7},
+address = {Seattle, WA},
+pages = {1909--1926},
+url = {https://www.usenix.org/conference/osdi26/presentation/cheng},
+publisher = {USENIX Association},
+month = jul
 }
 
 @inproceedings{gujarati2020clockwork,
@@ -335,20 +362,22 @@
   url           = {https://arxiv.org/abs/2508.06471}
 }
 
-@misc{gloeckle2024mtp,
-  title         = {Better \& Faster Large Language Models via Multi-token Prediction},
-  author        = {Fabian Gloeckle and Badr Youbi Idrissi and Baptiste Rozi{\`e}re and David Lopez-Paz and Gabriel Synnaeve},
-  year          = {2024},
-  eprint        = {2404.19737},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CL},
-  url           = {https://arxiv.org/abs/2404.19737}
+@inproceedings{gloeckle2024mtp,
+  author = {Gloeckle, Fabian and Idrissi, Badr Youbi and Rozi{\`e}re, Baptiste and Lopez-Paz, David and Synnaeve, Gabriel},
+  title = {Better \& faster large language models via multi-token prediction},
+  year = {2024},
+  publisher = {JMLR.org},
+  booktitle = {Proceedings of the 41st International Conference on Machine Learning},
+  articleno = {629},
+  numpages = {29},
+  location = {Vienna, Austria},
+  series = {ICML'24}
 }
 
 @inproceedings{zhang2021harvested,
   title={Faster and Cheaper Serverless Computing on Harvested Resources},
   author={Zhang, Yanqi and Goiri, {\'I}{\~n}igo and Chaudhry, Gohar Irfan and Fonseca, Rodrigo and Elnikety, Sameh and Delimitrou, Christina and Bianchini, Ricardo},
-  booktitle={Proceedings of the 28th Symposium on Operating Systems Principles (SOSP)},
+  booktitle={Proceedings of the 28th ACM Symposium on Operating Systems Principles (SOSP)},
   pages={724--739},
   year={2021},
   doi={10.1145/3477132.3483580}
