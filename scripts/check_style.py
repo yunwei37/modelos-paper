@@ -653,7 +653,7 @@ def check_osdi27_format(rules: dict) -> dict:
                 appendix_hits.append(f"{rel}:{idx}")
             if re.search(r"\\section\*?\{[^}]*Acknowledg|in our previous work|github\.com|gitlab\.com", s, re.I):
                 anon_risks.append(f"{rel}:{idx}: {s.strip()}")
-            if re.search(r"coding agent|AI[- ]assist|LLM[- ]assist|generative AI", s, re.I):
+            if rel == "sections/impl.tex" and re.search(r"coding agents?\s+assist|AI[- ]assist|LLM[- ]assist|generative AI", s, re.I):
                 ai_disclosure_found = True
 
     record("No appendices", "PASS" if not appendix_hits else "ERROR", "None found" if not appendix_hits else f"Found at {appendix_hits}")

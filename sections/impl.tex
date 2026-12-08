@@ -56,3 +56,5 @@ We integrate three production model families on this substrate: dense transforme
 % 我们在该基座上集成了三大生产模型家族：稠密 Transformer（Qwen3-0.6B、Qwen3-8B）、混合循环注意力（带 Gated DeltaNet、全注意力、预填充索引表与 MTP 的 4 位浮点（NVFP4）Qwen3.5-27B）以及超显存稀疏 MoE（含 512 专家、常驻专家缓存、共享激活量化缓冲、异步 DMA 暂存与轮询 CPU 工作核的 Qwen3.8-Flash-Next）。
 The complete OS totals 67,328 lines of Rust compiling to a 4.27~MiB \texttt{.text} image: 49,722 lines (73.9\%) for the kernel substrate and drivers, 16,699 lines (24.8\%) for all three model family bindings plus the shared activation and Linux adapter (\S\ref{sec:eval}), and 907 lines (1.3\%) for pluggable Step Policies.
 % 整套操作系统共计 67,328 行 Rust，编译为 4.27~MiB \texttt{.text} 镜像：内核基座与驱动占 49,722 行（73.9\%），三大模型家族绑定及 \S\ref{sec:eval} 对照用共享激活与 Linux 适配层占 16,699 行（24.8\%），可插拔 Step 策略层仅占 907 行（1.3\%）。
+Coding agents assisted with implementation under human architectural design and verification.
+% 编码智能体在人类架构设计与验证指导下辅助完成了部分实现。
