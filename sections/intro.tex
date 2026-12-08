@@ -20,7 +20,7 @@ Model startup and switching disrupt serving even more: cold starts and warm wake
 Multi model clusters must then choose between locking largely idle VRAM to avoid restarts or suffering frequent service level objective (SLO) violations whenever traffic shifts.
 % 多模型集群因此只能在锁死大量空闲显存以规避重启、或在流量切换时频繁违背服务等级目标（SLO）之间被迫取舍。
 
-These penalties stem from a structural mismatch: dedicated AI hosts still run atop general purpose OS abstractions (processes, anonymous virtual memory pages, files, sockets, and proprietary libcuda runtimes over ioctl driver interfaces) designed to isolate arbitrary programs.
+These penalties stem from a structural mismatch: dedicated AI hosts still run on general purpose OS abstractions (processes, anonymous virtual memory pages, files, sockets, and proprietary libcuda runtimes over ioctl driver interfaces) designed to isolate arbitrary programs.
 % 这些代价源于结构性错配：专用 AI 主机至今仍运行在为隔离任意程序而设计的通用操作系统抽象（进程、匿名虚拟内存页、文件、套接字及基于 ioctl 驱动接口的闭源 libcuda 运行时）之上。
 This boundary splits resource management across two mutually blind layers.
 % 这一边界将资源管理割裂在两个彼此盲视的层级之间。
@@ -66,10 +66,10 @@ Across lifecycle and multi model workloads, \sys{} speeds up cold starts 3.19--4
 In summary, this paper makes three contributions:
 % 综上，本文做出三项贡献：
 \begin{itemize}
-  \item \textbf{First-class model abstractions and relocatable execution (\S\ref{sec:design}).} We replace processes, anonymous pages, and address pinned CUDA graphs with Model Images, Model Instances, Model Objects, Steps, and Relocatable Canonical Programs, turning multi gigabyte park and wake transitions into millisecond OS context switches over unmodified GPU kernels.
-  % \textbf{一等模型抽象与可重定位执行（\S\ref{sec:design}）。} 我们以 Model Image、Model Instance、Model Object、Step 与可重定位规范程序取代进程、匿名页与绑定地址的 CUDA 图，在未修改 GPU 算子上将数十 GB 级停放与唤醒转化为毫秒级操作系统上下文切换。
-  \item \textbf{Direct ring 0 GPU substrate beneath stateless Step Policies (\S\ref{sec:design} and \S\ref{sec:impl}).} We consolidate VRAM, host RAM, and NVMe management over direct 2~MiB GPU page tables, replayable page faults, access counters, independent copy engines, and polled I/O behind a narrow pure function policy interface written in 907 lines of Rust.
-  % \textbf{无状态 Step 策略之下的直接 ring 0 GPU 基座（\S\ref{sec:design} 与 \S\ref{sec:impl}）。} 我们在直接 2~MiB GPU 页表、可重放页故障、访问计数器、独立拷贝引擎与轮询 I/O 之上统一显存、主机内存与 NVMe 管理，并将其置于仅 907 行 Rust 实现的窄纯函数策略接口之后。
-  \item \textbf{Standalone Rust OS and controlled Linux attribution (\S\ref{sec:impl} and \S\ref{sec:eval}).} We build \sys{} across dense, hybrid recurrent attention, and oversubscribed 512 expert MoE models, isolating the latency, interrupt, and memory cost of each Linux and driver layer on an identical 27B Model Image alongside end-to-end multi model benchmarks.
-  % \textbf{独立 Rust 操作系统与受控 Linux 驱动归因（\S\ref{sec:impl} 与 \S\ref{sec:eval}）。} 我们构建了覆盖稠密、混合循环注意力与超显存 512 专家 MoE 模型的 \sys{}，并在相同 27B Model Image 与端到端多模型基准上逐层分离 Linux 与驱动栈的延迟、中断与显存代价。
+  \item \textbf{Workload characterization and model native OS abstractions (\S\ref{sec:motivation} and \S\ref{sec:abstractions}).} We quantify how process oriented OS and libcuda boundaries waste VRAM, stall lifecycle switches, and amplify page fault overhead across Azure, coding agent, and serving traces, and formulate five first-class abstractions (Model Images, Model Instances, Model Objects, Steps, and Relocatable Canonical Programs) that expose model semantics to ring 0.
+  % \textbf{负载特征剖析与模型原生操作系统抽象（\S\ref{sec:motivation} 与 \S\ref{sec:abstractions}）。} 我们量化面向进程的操作系统与 libcuda 边界在 Azure、编码智能体与服务轨迹上造成的显存浪费、生命周期停顿与页故障代价，并提出将模型语义暴露给 ring 0 的五种一等抽象（Model Image、Model Instance、Model Object、Step 与可重定位规范程序）。
+  \item \textbf{Ring 0 model OS design (\S\ref{sec:design}).} We design a reusable ring 0 kernel substrate that decouples unmodified GPU operators from fixed virtual addresses for millisecond park and wake switches, while unifying VRAM, host RAM, and NVMe over direct 2~MiB GPU page tables, replayable page faults, copy engines, and polled I/O beneath stateless Step Policies.
+  % \textbf{Ring 0 模型操作系统设计（\S\ref{sec:design}）。} 我们设计可复用的 ring 0 内核基座，将未修改 GPU 算子与固定虚拟地址解耦以实现毫秒级停放与唤醒切换，并在无状态 Step 策略之下借由直接 2~MiB GPU 页表、可重放页故障、拷贝引擎与轮询 I/O 统一管理显存、主机内存与 NVMe。
+  \item \textbf{Standalone Rust implementation and evaluation (\S\ref{sec:impl} and \S\ref{sec:eval}).} We build \sys{} across dense, hybrid recurrent attention, and oversubscribed 512 expert MoE models, and evaluate it against production Linux serving engines alongside a controlled same Model Image study isolating Linux and driver overheads.
+  % \textbf{独立 Rust 实现与系统评估（\S\ref{sec:impl} 与 \S\ref{sec:eval}）。} 我们在稠密、混合循环注意力与超显存 512 专家 MoE 模型上构建 \sys{}，并将其与生产级 Linux 服务引擎以及剥离 Linux 与驱动开销的受控同 Model Image 实验进行对比评估。
 \end{itemize}

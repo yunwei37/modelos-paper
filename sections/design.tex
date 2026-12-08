@@ -7,8 +7,8 @@
 Four OS design goals derived from our motivation (\S\ref{sec:motivation}) govern its architecture:
 % 源自研究动机（\S\ref{sec:motivation}）的四项操作系统设计目标主导了其架构：
 \begin{itemize}
-  \item \textbf{Goal 1 (Bare metal efficiency):} eliminate user kernel crossings, interrupt jitter, and per process runtime bloat to return full GPU memory and near hardware latency to serving workloads.
-  % \textbf{目标 1（近裸机执行效率）：}消除用户内核态穿越、中断抖动与每进程运行时膨胀，将完整 GPU 显存与接近硬件极限的延迟归还给服务负载。
+  \item \textbf{Goal 1 (Bare metal efficiency):} eliminate user kernel crossings, interrupt jitter, and per process runtime bloat to return nearly full GPU memory and near hardware latency to serving workloads.
+  % \textbf{目标 1（近裸机执行效率）：}消除用户内核态穿越、中断抖动与每进程运行时膨胀，将近乎完整的 GPU 显存与接近硬件极限的延迟归还给服务负载。
   \item \textbf{Goal 2 (Elastic lifecycle and global multiplexing):} make model startup, parking, waking, and cross model sharing of VRAM, host RAM, and NVMe lightweight, globally coordinated OS operations rather than heavyweight processes or static reservations.
   % \textbf{目标 2（弹性生命周期与全局复用）：}将模型启动、停放、唤醒及跨模型显存、主机内存与 NVMe 共享变为轻量且全局协同的操作系统原语，而非沉重进程或静态预留。
   \item \textbf{Goal 3 (Mechanism and policy separation):} expose reusable, model aware hardware mechanisms behind a narrow contract so diverse model architectures and serving heuristics evolve without modifying the kernel.
@@ -19,9 +19,9 @@ Four OS design goals derived from our motivation (\S\ref{sec:motivation}) govern
 
 These four goals create two direct design tensions: achieving ring 0 efficiency and millisecond model switching (Goals 1 and 2) without rewriting compiled CUDA operators or losing containment (Goal 4), and uniting semantic visibility with direct hardware control (Goal 2) without hardcoding serving heuristics into the OS (Goal 3).
 % 这四项目标带来两大直接设计张力：在不重写已编译 CUDA 算子且不牺牲隔离性的前提下（目标 4）获得 ring 0 效率与毫秒级模型切换（目标 1 与目标 2）；以及在不把服务启发式硬编码进内核的前提下（目标 3）统一语义可见性与直接硬件控制（目标 2）。
-Figure~\ref{fig:arch}(b) illustrates how \sys{} separates model declarations and scheduling policies from the mechanisms responsible for GPU execution and memory management through a two layer ring 0 architecture.
-% 图~\ref{fig:arch}(b) 说明了 \sys{} 如何通过双层 ring 0 架构将模型声明和调度策略与负责 GPU 执行和内存管理的机制分离。
-The lower \emph{\sys{} kernel substrate} owns bare hardware directly and provides five first-class OS abstractions (\S\ref{sec:abstractions}), while the upper \emph{pluggable serving layer} supplies declarative Model Images and stateless Step Policies so engineers add new architectures or swap scheduling and tiering logic atop the same substrate.
+Figure~\ref{fig:arch}(b) shows how \sys{} resolves both tensions through a two layer ring 0 architecture that separates declarative policies from hardware mechanisms.
+% 图~\ref{fig:arch}(b) 展示了 \sys{} 如何通过将声明式策略与硬件机制分离的双层 ring 0 架构化解这两大张力。
+The lower \emph{\sys{} kernel substrate} owns bare hardware directly and provides five first-class OS abstractions (\S\ref{sec:abstractions}), while the upper \emph{pluggable serving layer} supplies declarative Model Images and stateless Step Policies so engineers add new architectures or swap scheduling and tiering logic on the same substrate.
 % 下层 \emph{\sys{} 内核基座}直接掌控裸硬件并提供五种一等操作系统抽象（\S\ref{sec:abstractions}），上层\emph{可插拔服务层}提供声明式 Model Image 与无状态 Step 策略，使工程师在同一基座上扩展新架构或替换调度与分层逻辑。
 On request arrival, one dedicated lock free polling owner core parses and tokenizes the request, queries active Step Policies for admission and placement tables, binds a Relocatable Canonical Program to live Model Objects, submits directly to the GPU, and streams tokens back while compute runs asynchronously on the GPU and dedicated CPU workers.
 % 请求到达时，单个专用无锁轮询主控核完成解析与分词、向活跃 Step 策略查询准入与放置表、将可重定位规范程序绑定到活跃 Model Object、直接提交 GPU 并在 GPU 与专用 CPU 工作核异步计算期间流式返回 token。
@@ -34,8 +34,8 @@ To expose model semantics to the kernel substrate without tying the OS to any si
 % 为在不将操作系统绑定到任何单一服务引擎的前提下向内核基座暴露模型语义，\sys{} 以五种可复用抽象取代可执行文件、进程、匿名虚拟内存页、静态图与线程调度器。
 A \emph{Model Image} is an immutable offline packaged bundle carrying unmodified production operator kernels (e.g., cuBLAS, SGLang, vLLM, and Strata binaries), compute graph recipes, weight layouts, and tokenizer metadata, satisfying Goal 4 with no custom kernel rewrites and adding new model families declaratively (Goal 3).
 % \emph{Model Image} 是离线打包的不可变包，携带未修改生产算子内核（如 cuBLAS、SGLang、vLLM 与 Strata 二进制）、计算图配方、权重布局与分词元数据，无需重写算子即可满足目标 4 并以声明式方式接入新模型家族（目标 3）。
-A \emph{Model Instance} represents a loaded Model Image and tracks its residency state, executable programs, and assigned workers. \sys{} maintains these records as an instance transitions between Active and Parked states (Goal 2).
-% \emph{Model Instance} 表示已加载的模型映像，并跟踪其驻留状态，可执行程序和已分配的工作进程。\sys{} 会在实例在活动状态和停用状态之间转换时维护这些记录（目标 2）。
+A \emph{Model Instance} represents a loaded Model Image whose residency state, bound programs, and assigned workers update as \sys{} transitions it between Active and Parked states (Goal 2).
+% \emph{Model Instance} 表示已加载的 Model Image，其驻留状态、绑定程序与分配的工作核随 \sys{} 在 Active 与 Parked 状态间的切换而更新（目标 2）。
 A \emph{Model Object} is a typed memory unit, such as a weight tensor, KV block, prefix snapshot, MoE expert slab, or program buffer, with an explicit physical location across VRAM, host RAM, and NVMe extents (Goal 2).
 % \emph{Model Object} 是带类型的内存单元（权重张量、KV 块、前缀快照、MoE 专家分片或程序缓冲），在显存、主机内存与 NVMe 区间中维护显式物理位置（目标 2）。
 A \emph{Step} is one execution round structured as a hardware dependency graph spanning GPU launches, CPU worker slices, asynchronous DMA transfers, and network frames (Goals 1 and 3).
